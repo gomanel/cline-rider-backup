@@ -49,6 +49,8 @@ class ClineBackupAction : AnAction() {
                         "${result.sessionFolders} pastas de sessão, " +
                         "${humanBytes(result.bytes)}."
                 )
+                // Avisa UIs abertas (tool window) para recarregarem a lista.
+                ClineBackupEvents.fireBackupFinished()
             }
         }.queue()
     }

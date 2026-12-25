@@ -52,6 +52,9 @@ private class BackupToolWindowPanel(private val project: Project) : JPanel(Borde
         addHierarchyListener { if (isShowing) panel.refresh() }
         panel.refresh()
 
+        // Recarrega a lista quando um backup conclui (botão da tool window ou menu Tools).
+        ClineBackupEvents.addBackupFinishedListener(project) { panel.refresh() }
+
         // Em tool window estreita o FlowLayout quebra os botões em várias linhas;
         // sem isso o BorderLayout aloca só uma linha e os extras ficam recortados.
         addComponentListener(object : ComponentAdapter() {
