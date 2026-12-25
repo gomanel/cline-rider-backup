@@ -1,0 +1,17 @@
+# Gradle / build do plugin (futuro)
+plugin/.gradle/
+plugin/build/
+plugin/opentabs/
+
+# IDEs
+.idea/
+*.iml
+.vscode/
+
+# Backups locais (nunca versionar dados do usuário)
+*.zip
+.cline-backups/
+
+# Logs e temporários
+*.log
+.stage-*/
