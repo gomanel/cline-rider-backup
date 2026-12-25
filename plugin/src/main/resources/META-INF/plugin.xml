@@ -18,12 +18,16 @@
               (tamanho, data, nº de tasks) e apaga os selecionados; não toca nos
               dados do Cline.</li>
         </ul>
+        Também há uma <b>tool window "Cline Backup"</b> na barra lateral direita
+        com a mesma lista e atalhos para backup, restauração e remoção.
     ]]></description>
 
     <depends>com.intellij.modules.platform</depends>
 
     <extensions defaultExtensionNs="com.intellij">
         <notificationGroup id="Cline Backup" displayType="BALLOON"/>
+        <toolWindow id="Cline Backup" anchor="right" icon="/icons/clinebackup.svg"
+                    factoryClass="com.github.gomanel.clinebackup.ClineBackupToolWindowFactory"/>
     </extensions>
 
     <actions>
@@ -33,14 +37,17 @@
             <action id="ClineBackup.Backup"
                     class="com.github.gomanel.clinebackup.ClineBackupAction"
                     text="Backup Tasks Now…"
+                    icon="/icons/clinebackup.svg"
                     description="Cria um backup do histórico de tasks do Cline"/>
             <action id="ClineBackup.Restore"
                     class="com.github.gomanel.clinebackup.ClineRestoreAction"
                     text="Restore From Backup…"
+                    icon="/icons/clinebackup.svg"
                     description="Apenda as tasks de um backup ao histórico atual"/>
             <action id="ClineBackup.Manage"
                     class="com.github.gomanel.clinebackup.ClineManageBackupsAction"
                     text="Manage Backups…"
+                    icon="/icons/clinebackup.svg"
                     description="Lista e apaga backups (.zip) da pasta ~/cline-backups"/>
         </group>
     </actions>

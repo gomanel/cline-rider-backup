@@ -18,9 +18,10 @@ import java.nio.file.Paths
  */
 class ClineRestoreAction : AnAction() {
 
-    override fun actionPerformed(e: AnActionEvent) {
-        val project: Project? = e.project
+    override fun actionPerformed(e: AnActionEvent) = restoreNow(e.project)
 
+    /** Ponto de entrada reutilizável pela tool window (mesma lógica do menu). */
+    fun restoreNow(project: Project?) {
         val descriptor = FileChooserDescriptorFactory.createSingleFileDescriptor("zip")
             .withTitle("Selecione o backup do Cline (.zip)")
             .withDescription("Backup gerado pelo cline-backup.sh ou por esta ação do plugin.")

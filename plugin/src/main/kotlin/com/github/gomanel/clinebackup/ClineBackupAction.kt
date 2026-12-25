@@ -16,8 +16,10 @@ import java.time.format.DateTimeFormatter
  */
 class ClineBackupAction : AnAction() {
 
-    override fun actionPerformed(e: AnActionEvent) {
-        val project: Project? = e.project
+    override fun actionPerformed(e: AnActionEvent) = backupNow(e.project)
+
+    /** Ponto de entrada reutilizável pela tool window (mesma lógica do menu). */
+    fun backupNow(project: Project?) {
         val stamp = LocalDateTime.now().format(DateTimeFormatter.ofPattern("yyyyMMdd-HHmmss"))
         val target = ClineStore.defaultBackupDir().resolve("cline-$stamp.zip")
 
