@@ -32,7 +32,7 @@ cd plugin
 ```
 
 Instalação: Rider → `Settings → Plugins → ⚙ → Install Plugin from Disk…`
-e escolha `build/distributions/cline-rider-backup-plugin-0.1.0.zip`.
+e escolha `build/distributions/cline-rider-backup-plugin-0.2.0.zip`.
 
 ## Stack
 

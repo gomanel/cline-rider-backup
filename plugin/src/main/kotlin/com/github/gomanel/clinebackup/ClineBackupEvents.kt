@@ -2,6 +2,7 @@ package com.github.gomanel.clinebackup
 
 import com.intellij.openapi.Disposable
 import com.intellij.openapi.application.ApplicationManager
+import com.intellij.openapi.diagnostic.Logger
 import com.intellij.openapi.util.Disposer
 import java.util.concurrent.CopyOnWriteArrayList
 
@@ -13,6 +14,7 @@ import java.util.concurrent.CopyOnWriteArrayList
  */
 object ClineBackupEvents {
 
+    private val LOG = Logger.getInstance(ClineBackupEvents::class.java)
     private val listeners = CopyOnWriteArrayList<() -> Unit>()
 
     /** Registra [listener]; ele é removido automaticamente quando [disposable] for disposed. */
@@ -24,6 +26,7 @@ object ClineBackupEvents {
     /** Notifica os listeners na EDT que um novo backup foi criado. */
     fun fireBackupFinished() {
         val app = ApplicationManager.getApplication() ?: return
+        LOG.info("Backup concluído — notificando ${listeners.size} listener(s) de UI.")
         if (app.isDispatchThread) listeners.forEach { it() }
         else app.invokeLater { listeners.forEach { it() } }
     }
