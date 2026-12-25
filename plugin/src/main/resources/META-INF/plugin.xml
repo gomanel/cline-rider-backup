@@ -10,10 +10,11 @@
           <li><b>Backup Tasks Now…</b> — snapshot consistente do <code>sessions.db</code>
               (via <code>VACUUM INTO</code>, pode rodar com o IDE aberto) + transcrições,
               empacotados em zip para <code>~/cline-backups/</code>;</li>
-          <li><b>Restore From Backup…</b> — merge idempotente por data original
-              (<code>INSERT OR IGNORE</code> + cópia de pastas ausentes): as tasks
-              restauradas são apendadas ao histórico atual na ordem cronológica,
-              sem sobrescrever nada.</li>
+          <li><b>Restore From Backup…</b> — lista os zips de <code>~/cline-backups/</code>
+              para escolher o backup (sem navegar pelas pastas do sistema) e faz merge
+              idempotente por data original (<code>INSERT OR IGNORE</code> + cópia de
+              pastas ausentes): as tasks restauradas são apendadas ao histórico atual
+              na ordem cronológica, sem sobrescrever nada.</li>
           <li><b>Manage Backups…</b> — lista os zips de <code>~/cline-backups/</code>
               (tamanho, data, nº de tasks) e apaga os selecionados; não toca nos
               dados do Cline.</li>
@@ -43,7 +44,7 @@
                     class="com.github.gomanel.clinebackup.ClineRestoreAction"
                     text="Restore From Backup…"
                     icon="/icons/clinebackup.svg"
-                    description="Apenda as tasks de um backup ao histórico atual"/>
+                    description="Lista os backups de ~/cline-backups e apenda as tasks do selecionado ao histórico atual"/>
             <action id="ClineBackup.Manage"
                     class="com.github.gomanel.clinebackup.ClineManageBackupsAction"
                     text="Manage Backups…"
