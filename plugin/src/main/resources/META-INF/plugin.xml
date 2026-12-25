@@ -1,0 +1,40 @@
+<idea-plugin>
+    <id>com.github.gomanel.cline.rider.backup</id>
+    <name>Cline Backup</name>
+    <vendor url="https://github.com/gomanel">gomanel</vendor>
+
+    <description><![CDATA[
+        Backup e restauração do histórico de tasks do Cline (plugin JetBrains).<br/>
+        No menu <b>Tools → Cline Backup</b>:
+        <ul>
+          <li><b>Backup Tasks Now…</b> — snapshot consistente do <code>sessions.db</code>
+              (via <code>VACUUM INTO</code>, pode rodar com o IDE aberto) + transcrições,
+              empacotados em zip para <code>~/cline-backups/</code>;</li>
+          <li><b>Restore From Backup…</b> — merge idempotente por data original
+              (<code>INSERT OR IGNORE</code> + cópia de pastas ausentes): as tasks
+              restauradas são apendadas ao histórico atual na ordem cronológica,
+              sem sobrescrever nada.</li>
+        </ul>
+    ]]></description>
+
+    <depends>com.intellij.modules.platform</depends>
+
+    <extensions defaultExtensionNs="com.intellij">
+        <notificationGroup id="Cline Backup" displayType="BALLOON"/>
+    </extensions>
+
+    <actions>
+        <group id="ClineBackup.ToolsGroup" text="Cline Backup" popup="true"
+               description="Backup e restauração das tasks do Cline">
+            <add-to-group group-id="ToolsMenu" anchor="last"/>
+            <action id="ClineBackup.Backup"
+                    class="com.github.gomanel.clinebackup.ClineBackupAction"
+                    text="Backup Tasks Now…"
+                    description="Cria um backup do histórico de tasks do Cline"/>
+            <action id="ClineBackup.Restore"
+                    class="com.github.gomanel.clinebackup.ClineRestoreAction"
+                    text="Restore From Backup…"
+                    description="Apenda as tasks de um backup ao histórico atual"/>
+        </group>
+    </actions>
+</idea-plugin>

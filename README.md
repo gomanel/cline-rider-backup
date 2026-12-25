@@ -70,8 +70,10 @@ CLINE_BACKUP_DIR=/outro/destino ./scripts/cline-backup.sh
 ## Roadmap
 
 - [x] Scripts standalone de backup/restore (validados)
-- [ ] Plugin JetBrains (Kotlin, IntelliJ Platform Gradle Plugin 2.x):
-      ações `Tools → Cline → Backup / Restore / Manage Backups`
+- [x] Plugin JetBrains (Kotlin, IntelliJ Platform Gradle Plugin 2.x):
+      ações `Tools → Cline Backup → Backup Tasks Now… / Restore From Backup…`
+      (detalhes e build em [`plugin/README.md`](plugin/README.md))
+- [ ] Plugin: ação `Manage Backups…` (listar/apagar backups)
 - [ ] Exportação legível (JSON/markdown) do histórico
 
 ## Licença

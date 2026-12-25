@@ -1,6 +1,7 @@
-# Gradle / build do plugin (futuro)
+# Gradle / build do plugin
 plugin/.gradle/
 plugin/build/
+plugin/.intellijPlatform/
 plugin/opentabs/
 
 # IDEs
