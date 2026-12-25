@@ -6,7 +6,11 @@ import com.intellij.openapi.wm.ToolWindow
 import com.intellij.openapi.wm.ToolWindowFactory
 import com.intellij.ui.content.ContentFactory
 import java.awt.BorderLayout
+import java.awt.Component
+import java.awt.Dimension
 import java.awt.FlowLayout
+import java.awt.event.ComponentAdapter
+import java.awt.event.ComponentEvent
 import javax.swing.JButton
 import javax.swing.JPanel
 
@@ -29,17 +33,15 @@ private class BackupToolWindowPanel(private val project: Project) : JPanel(Borde
     private val panel = BackupListPanel()
     private val store = ClineStore()
     private val deleteButton = JButton("Apagar selecionados")
+    private val toolbar = JPanel(FlowLayout(FlowLayout.LEFT, 6, 4)).apply {
+        add(JButton("Backup agora…").apply { addActionListener { ClineBackupAction().backupNow(project) } })
+        add(JButton("Restaurar…").apply { addActionListener { ClineRestoreAction().restoreNow(project) } })
+        add(JButton("Atualizar").apply { addActionListener { panel.refresh() } })
+        add(deleteButton.apply { addActionListener { deleteSelected() } })
+    }
 
     init {
-        add(
-            JPanel(FlowLayout(FlowLayout.LEFT, 6, 0)).apply {
-                add(JButton("Backup agora…").apply { addActionListener { ClineBackupAction().backupNow(project) } })
-                add(JButton("Restaurar…").apply { addActionListener { ClineRestoreAction().restoreNow(project) } })
-                add(JButton("Atualizar").apply { addActionListener { panel.refresh() } })
-                add(deleteButton.apply { addActionListener { deleteSelected() } })
-            },
-            BorderLayout.NORTH
-        )
+        add(toolbar, BorderLayout.NORTH)
 
         panel.list.selectionModel.addListSelectionListener {
             deleteButton.isEnabled = panel.selectedEntries().isNotEmpty()
@@ -49,6 +51,38 @@ private class BackupToolWindowPanel(private val project: Project) : JPanel(Borde
         // Atualiza ao mostrar o painel (abertura/retorno da tool window).
         addHierarchyListener { if (isShowing) panel.refresh() }
         panel.refresh()
+
+        // Em tool window estreita o FlowLayout quebra os botões em várias linhas;
+        // sem isso o BorderLayout aloca só uma linha e os extras ficam recortados.
+        addComponentListener(object : ComponentAdapter() {
+            override fun componentResized(e: ComponentEvent) = updateToolbarHeight()
+        })
+    }
+
+    /** Altura preferida do toolbar conforme a largura atual (espelha a quebra do FlowLayout). */
+    private fun updateToolbarHeight() {
+        if (width <= 0) return
+        val ins = toolbar.insets
+        val maxwidth = width - ins.left - ins.right
+        var x = ins.left
+        var rowh = 0
+        var rows = 1
+        for (c in toolbar.components) {
+            if (!c.isVisible) continue
+            val d = c.preferredSize
+            if (d.height > rowh) rowh = d.height
+            if (x > ins.left && x + d.width + 6 > maxwidth) {
+                x = ins.left
+                rows++
+                rowh = d.height
+            }
+            x += d.width + 6
+        }
+        val height = ins.top + ins.bottom + rows * rowh + (rows - 1) * 4
+        if (toolbar.preferredSize.height != height) {
+            toolbar.preferredSize = Dimension(toolbar.preferredSize.width, height)
+            revalidate()
+        }
     }
 
     private fun deleteSelected() {
