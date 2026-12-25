@@ -8,6 +8,7 @@ import kotlin.test.AfterTest
 import kotlin.test.BeforeTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 
 /**
@@ -125,5 +126,38 @@ class ClineStoreTest {
         assertEquals(0, second.addedSessions)
         assertEquals(0, second.foldersCopied)
         assertEquals(2, second.after)
+    }
+
+    @Test
+    fun listBackupsOrdenaDoMaisRecenteEExtraiMetadadosDoManifest() {
+        val store = ClineStore(dataDir)
+        val antigo = backupDir.resolve("cline-20260101-000000.zip")
+        val recente = backupDir.resolve("cline-20260202-000000.zip")
+        store.backupTo(antigo)
+        store.backupTo(recente)
+        Files.writeString(backupDir.resolve("notas.txt"), "não é um backup")
+
+        val list = store.listBackups(backupDir)
+
+        // Só os zips, mais recente primeiro (ordem do nome).
+        assertEquals(listOf(recente, antigo), list.map { it.zipPath })
+        assertEquals(2, list[0].sessionsInDb)
+        assertTrue(list[0].createdAt != null)
+        assertTrue(list[0].bytes > 0)
+
+        // Pasta inexistente: lista vazia, sem exceção.
+        assertTrue(store.listBackups(backupDir.resolve("nao-existe")).isEmpty())
+    }
+
+    @Test
+    fun deleteBackupRemoveApenasOsZips() {
+        val store = ClineStore(dataDir)
+        val zip = backupDir.resolve("cline-20260101-000000.zip")
+        store.backupTo(zip)
+
+        assertTrue(store.deleteBackup(zip))
+        assertFalse(Files.exists(zip))
+        // Já removido: no-op idempotente, sem exceção.
+        assertFalse(store.deleteBackup(zip))
     }
 }

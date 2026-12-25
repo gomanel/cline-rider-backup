@@ -47,6 +47,16 @@ class ClineStore(private val dataDir: Path = defaultDataDir()) {
         val after: Int,
     )
 
+    /** Metadados de um backup (.zip) encontrado na pasta de backups. */
+    data class BackupEntry(
+        val zipPath: Path,
+        val bytes: Long,
+        /** `created_at` do `manifest.json` (ISO-8601); `null` se ilegível. */
+        val createdAt: String?,
+        /** `sessions_in_db` do manifest; `null` se ilegível. */
+        val sessionsInDb: Int?,
+    )
+
     companion object {
         /** Diretório de dados do Cline (override via env `CLINE_DATA` em testes). */
         fun defaultDataDir(): Path = Paths.get(
@@ -59,6 +69,11 @@ class ClineStore(private val dataDir: Path = defaultDataDir()) {
             System.getenv("CLINE_BACKUP_DIR")
                 ?: Paths.get(System.getProperty("user.home"), "cline-backups").toString()
         )
+
+        // Leitura tolerante do manifest.json (sem biblioteca de JSON: o formato
+        // é nosso e sempre plano, então regex basta).
+        private val MANIFEST_CREATED_AT = Regex("\"created_at\"\\s*:\\s*\"([^\"]+)\"")
+        private val MANIFEST_SESSIONS = Regex("\"sessions_in_db\"\\s*:\\s*(\\d+)")
     }
 
     /**
@@ -166,6 +181,33 @@ class ClineStore(private val dataDir: Path = defaultDataDir()) {
         }
     }
 
+    /**
+     * Lista os backups (.zip) de [backupDir], do mais recente para o mais
+     * antigo (ordem do nome `cline-<timestamp>.zip`). Arquivos que não são
+     * .zip são ignorados; zips corrompidos ainda aparecem na lista, apenas
+     * sem os metadados do manifest.
+     */
+    fun listBackups(backupDir: Path = defaultBackupDir()): List<BackupEntry> =
+        if (!Files.isDirectory(backupDir)) emptyList()
+        else Files.list(backupDir).use { list ->
+            list.filter { Files.isRegularFile(it) && it.fileName.toString().endsWith(".zip") }
+                .map { it.toBackupEntry() }
+                .toList()
+                .sortedWith(compareByDescending<BackupEntry> { it.zipPath.fileName.toString() })
+        }
+
+    /**
+     * Apaga um backup (.zip) da pasta de backups. Retorna `true` se o
+     * arquivo foi removido (`false` se já não existia). Não toca nos dados
+     * do Cline — só remove o zip.
+     */
+    fun deleteBackup(zipPath: Path): Boolean {
+        require(zipPath.fileName.toString().endsWith(".zip")) {
+            "Apenas backups .zip podem ser apagados: $zipPath"
+        }
+        return Files.deleteIfExists(zipPath)
+    }
+
     // ---------- helpers ----------
 
     /**
@@ -197,6 +239,25 @@ class ClineStore(private val dataDir: Path = defaultDataDir()) {
         } else {
             0
         }
+
+    /** Lê tamanho + metadados do manifest de um zip de backup (tolerante a falhas). */
+    private fun Path.toBackupEntry(): BackupEntry {
+        val bytes = Files.size(this)
+        var createdAt: String? = null
+        var sessionsInDb: Int? = null
+        try {
+            ZipFile(this.toFile()).use { zf ->
+                zf.getEntry("manifest.json")?.let { entry ->
+                    val text = zf.getInputStream(entry).use { it.readBytes().toString(Charsets.UTF_8) }
+                    createdAt = MANIFEST_CREATED_AT.find(text)?.groupValues?.get(1)
+                    sessionsInDb = MANIFEST_SESSIONS.find(text)?.groupValues?.get(1)?.toInt()
+                }
+            }
+        } catch (_: Exception) {
+            // Zip corrompido/ilegível: ainda listamos com o que dá para saber.
+        }
+        return BackupEntry(this, bytes, createdAt, sessionsInDb)
+    }
 
     /** Copia subdiretórios de [source] para [targetParent] que ainda não existem. */
     private fun copyMissingSubdirectories(source: Path, targetParent: Path) {

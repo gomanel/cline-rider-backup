@@ -14,6 +14,9 @@
               (<code>INSERT OR IGNORE</code> + cópia de pastas ausentes): as tasks
               restauradas são apendadas ao histórico atual na ordem cronológica,
               sem sobrescrever nada.</li>
+          <li><b>Manage Backups…</b> — lista os zips de <code>~/cline-backups/</code>
+              (tamanho, data, nº de tasks) e apaga os selecionados; não toca nos
+              dados do Cline.</li>
         </ul>
     ]]></description>
 
@@ -35,6 +38,10 @@
                     class="com.github.gomanel.clinebackup.ClineRestoreAction"
                     text="Restore From Backup…"
                     description="Apenda as tasks de um backup ao histórico atual"/>
+            <action id="ClineBackup.Manage"
+                    class="com.github.gomanel.clinebackup.ClineManageBackupsAction"
+                    text="Manage Backups…"
+                    description="Lista e apaga backups (.zip) da pasta ~/cline-backups"/>
         </group>
     </actions>
 </idea-plugin>
