@@ -76,7 +76,7 @@ class ClineStore(private val dataDir: Path = defaultDataDir()) {
             val stagedDbDir = staging.resolve("sessions-db")
             Files.createDirectories(stagedDbDir)
             val stagedDb = stagedDbDir.resolve("sessions.db")
-            DriverManager.getConnection("jdbc:sqlite:$dbPath").use { conn ->
+            connect(dbPath).use { conn ->
                 conn.createStatement().use { st ->
                     st.execute("VACUUM INTO '${stagedDb.toString().replace("'", "''")}'")
                 }
@@ -131,7 +131,7 @@ class ClineStore(private val dataDir: Path = defaultDataDir()) {
 
             // 1) Merge dos registros de sessão: INSERT OR IGNORE pela PK evita
             //    duplicatas e preserva started_at/updated_at originais.
-            DriverManager.getConnection("jdbc:sqlite:$dbPath").use { conn ->
+            connect(dbPath).use { conn ->
                 conn.createStatement().use { st ->
                     st.execute("ATTACH '${backupDb.toString().replace("'", "''")}' AS bk")
                     st.execute("INSERT OR IGNORE INTO main.sessions SELECT * FROM bk.sessions")
@@ -168,8 +168,22 @@ class ClineStore(private val dataDir: Path = defaultDataDir()) {
 
     // ---------- helpers ----------
 
+    /**
+     * Abre uma conexão com o banco SQLite do Cline.
+     *
+     * O registro explícito do driver é obrigatório dentro do IDE: o
+     * `DriverManager` só descobre drivers via ServiceLoader no classloader
+     * da plataforma, enquanto o jar do sqlite-jdbc é carregado pelo
+     * classloader do plugin. Sem o `Class.forName`, a conexão falha com
+     * "No suitable driver found for jdbc:sqlite:...".
+     */
+    private fun connect(db: Path): java.sql.Connection {
+        Class.forName("org.sqlite.JDBC")
+        return DriverManager.getConnection("jdbc:sqlite:$db")
+    }
+
     private fun countSessions(db: Path): Int =
-        DriverManager.getConnection("jdbc:sqlite:$db").use { conn ->
+        connect(db).use { conn ->
             conn.createStatement().use { st ->
                 st.executeQuery("SELECT COUNT(*) FROM sessions").use { rs ->
                     if (rs.next()) rs.getInt(1) else 0
