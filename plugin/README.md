@@ -34,6 +34,26 @@ cd plugin
 Instalação: Rider → `Settings → Plugins → ⚙ → Install Plugin from Disk…`
 e escolha `build/distributions/cline-rider-backup-plugin-0.2.1.zip`.
 
+## Atualização via GitHub (canal self-hosted)
+
+O plugin publica atualizações por um **repositório customizado** do próprio
+GitHub (sem Marketplace): o descriptor fica em `updatePlugins.xml` (raiz do
+repo) e o zip de cada versão em uma Release com tag `v<versão>`.
+
+Para receber atualizações no IDE (registro único):
+
+1. `Settings → Plugins → ⚙ → Manage Plugin Repositories…`;
+2. adicionar:
+   `https://raw.githubusercontent.com/gomanel/cline-rider-backup/main/updatePlugins.xml`.
+
+Fluxo de uma nova versão:
+
+1. bump de `version` em `build.gradle.kts` + `./gradlew buildPlugin`;
+2. Release `v<versão>` no GitHub com o zip como asset:
+   `gh release create v<versão> build/distributions/cline-rider-backup-plugin-<versão>.zip`;
+3. atualizar `version`/`url` em `updatePlugins.xml` e dar push — o IDE passa
+   a oferecer **Update** em `Settings → Plugins`.
+
 ## Stack
 
 - Kotlin 2.5 + IntelliJ Platform Gradle Plugin 2.20.1 (alvo: 2026.3);
