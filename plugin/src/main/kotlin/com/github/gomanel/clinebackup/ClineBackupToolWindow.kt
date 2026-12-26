@@ -1,10 +1,14 @@
 package com.github.gomanel.clinebackup
 
+import com.intellij.ide.plugins.PluginManagerCore
+import com.intellij.openapi.extensions.PluginId
 import com.intellij.openapi.project.Project
 import com.intellij.openapi.ui.Messages
 import com.intellij.openapi.wm.ToolWindow
 import com.intellij.openapi.wm.ToolWindowFactory
+import com.intellij.ui.components.JBLabel
 import com.intellij.ui.content.ContentFactory
+import com.intellij.util.ui.UIUtil
 import java.awt.BorderLayout
 import java.awt.Component
 import java.awt.Dimension
@@ -13,6 +17,11 @@ import java.awt.event.ComponentAdapter
 import java.awt.event.ComponentEvent
 import javax.swing.JButton
 import javax.swing.JPanel
+import javax.swing.SwingConstants
+import javax.swing.border.EmptyBorder
+
+/** Plugin ID (espelha o `<id>` do `plugin.xml`); usado para consultar a versão em runtime. */
+private const val PLUGIN_ID = "com.github.gomanel.cline.rider.backup"
 
 /**
  * Tool window "Cline Backup" (barra lateral direita): lista os backups
@@ -40,6 +49,13 @@ private class BackupToolWindowPanel(private val project: Project) : JPanel(Borde
         add(deleteButton.apply { addActionListener { deleteSelected() } })
     }
 
+    /** Versão no rodapé: alinhada à direita, cinza discreto — confirma visualmente o build instalado. */
+    private val versionLabel = JBLabel("Cline Backup ${pluginVersion()}").apply {
+        horizontalAlignment = SwingConstants.RIGHT
+        foreground = UIUtil.getContextHelpForeground()
+        border = EmptyBorder(0, 8, 4, 8)
+    }
+
     init {
         add(toolbar, BorderLayout.NORTH)
 
@@ -47,6 +63,9 @@ private class BackupToolWindowPanel(private val project: Project) : JPanel(Borde
             deleteButton.isEnabled = panel.selectedEntries().isNotEmpty()
         }
         add(panel, BorderLayout.CENTER)
+
+        // Versão no rodapé (SOUTH): a mesma versão exibida em Settings → Plugins.
+        add(versionLabel, BorderLayout.SOUTH)
 
         // Atualiza ao mostrar o painel (abertura/retorno da tool window).
         addHierarchyListener { if (isShowing) panel.refresh() }
@@ -87,6 +106,10 @@ private class BackupToolWindowPanel(private val project: Project) : JPanel(Borde
             revalidate()
         }
     }
+
+    /** Versão deste plugin conforme o descriptor carregado pelo IDE (a mesma que o Settings → Plugins mostra). */
+    private fun pluginVersion(): String =
+        PluginManagerCore.getPlugin(PluginId.getId(PLUGIN_ID))?.version ?: "desconhecida"
 
     private fun deleteSelected() {
         val selected = panel.selectedEntries()

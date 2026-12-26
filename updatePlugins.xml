@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Descriptor do repositório customizado de plugins do IDE
+  (Settings → Plugins → ⚙ → Manage Plugin Repositories → URL abaixo).
+
+  Formato confirmado via bytecode de com.intellij.ide.plugins.marketplace.RepositoryContentHandler (IU 2026.3):
+    • <plugin> com atributos: id, url (ZIP), version;
+    • filhos com texto: <name>, <description>, <change-notes>, <depends>, <rating>, <tags>;
+    • <idea-version> com atributos since-build / until-build.
+
+  Fluxo de atualização:
+    1) bump de version em plugin/build.gradle.kts + ./gradlew buildPlugin;
+    2) GitHub Release v<versão> com o zip como asset (URL abaixo);
+    3) atualizar version/url aqui e dar push — o IDE mostra "Update" em Settings → Plugins.
+-->
+<plugins>
+    <plugin id="com.github.gomanel.cline.rider.backup"
+            url="https://github.com/gomanel/cline-rider-backup/releases/download/v0.2.1/cline-rider-backup-plugin-0.2.1.zip"
+            version="0.2.1">
+        <name>Cline Backup</name>
+        <description>Backup das conversas do Cline (tarefas, banco SQLite e pastas de workspace) para JetBrains Rider, com restauração seletiva.</description>
+        <idea-version since-build="263"/>
+        <change-notes>0.2.1 — versão exibida na tool window; canal de atualização via repositório customizado no GitHub.</change-notes>
+    </plugin>
+</plugins>
